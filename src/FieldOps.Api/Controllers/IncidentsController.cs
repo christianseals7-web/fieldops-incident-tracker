@@ -1,6 +1,6 @@
 using FieldOps.Api.Models;
 using Microsoft.AspNetCore.Mvc;
-
+using FieldOps.Api.Dtos;
 namespace FieldOps.Api.Controllers;
 
 [ApiController]
@@ -58,5 +58,24 @@ public class IncidentsController : ControllerBase
         }
 
         return Ok(incident);
+    }
+
+        // POST /api/incidents
+    [HttpPost]
+    public ActionResult<Incident> Create(CreateIncidentRequest request)
+    {
+        var incident = new Incident
+        {
+            Id = _incidents.Count == 0 ? 1 : _incidents.Max(i => i.Id) + 1,
+            Title = request.Title,
+            Description = request.Description,
+            Severity = request.Severity,
+            Latitude = request.Latitude,
+            Longitude = request.Longitude
+        };
+
+        _incidents.Add(incident);
+
+        return CreatedAtAction(nameof(GetById), new { id = incident.Id }, incident);
     }
 }
