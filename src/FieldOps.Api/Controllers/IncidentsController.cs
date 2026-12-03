@@ -78,4 +78,52 @@ public class IncidentsController : ControllerBase
 
         return CreatedAtAction(nameof(GetById), new { id = incident.Id }, incident);
     }
+
+        // PUT /api/incidents/1
+    [HttpPut("{id:int}")]
+    public ActionResult<Incident> Update(int id, UpdateIncidentRequest request)
+    {
+        var incident = _incidents.FirstOrDefault(i => i.Id == id);
+
+        if (incident is null)
+        {
+            return NotFound();
+        }
+
+        // Record when an incident becomes resolved, and clear it if reopened.
+        // This must run BEFORE Status is overwritten, so we can compare old vs new.
+        if (request.Status == IncidentStatus.Resolved && incident.Status != IncidentStatus.Resolved)
+        {
+            incident.ResolvedAt = DateTime.UtcNow;
+        }
+        else if (request.Status != IncidentStatus.Resolved)
+        {
+            incident.ResolvedAt = null;
+        }
+
+        incident.Title = request.Title;
+        incident.Description = request.Description;
+        incident.Severity = request.Severity;
+        incident.Status = request.Status;
+        incident.Latitude = request.Latitude;
+        incident.Longitude = request.Longitude;
+
+        return Ok(incident);
+    }
+
+    // DELETE /api/incidents/1
+    [HttpDelete("{id:int}")]
+    public IActionResult Delete(int id)
+    {
+        var incident = _incidents.FirstOrDefault(i => i.Id == id);
+
+        if (incident is null)
+        {
+            return NotFound();
+        }
+
+        _incidents.Remove(incident);
+
+        return NoContent();
+    }
 }
